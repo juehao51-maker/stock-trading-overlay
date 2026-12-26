@@ -65,7 +65,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="T212 Grok Overlay Backend",
+    title="炒股分析悬浮窗 Backend",
     version="0.3.0",
     lifespan=lifespan,
 )
@@ -365,7 +365,7 @@ async def demo_page() -> FileResponse:
 @app.get("/")
 async def root() -> dict:
     return {
-        "service": "t212-grok-overlay",
+        "service": "stock-trading-overlay",
         "health": "/health",
         "demo": "/demo",
         "docs": "/docs",

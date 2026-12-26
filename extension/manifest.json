@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "T212 Grok 只读分析悬浮窗",
+  "name": "炒股分析悬浮窗",
   "version": "0.3.3",
   "description": "Trading 212 网页只读实时 Grok 分析叠加层。不点击、不下单、不读取 Cookie。",
   "permissions": ["storage"],
@@ -14,7 +14,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "T212 Grok 只读分析",
+    "default_title": "炒股分析悬浮窗",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",
