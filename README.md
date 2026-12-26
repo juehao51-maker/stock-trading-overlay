@@ -1,6 +1,6 @@
-# Trading 212 只读 Grok 分析悬浮窗（Plan A 最小可跑原型）
+# 炒股分析悬浮窗（stock-trading-overlay）
 
-这是一套**本地**工具：Chrome / Edge Manifest V3 扩展 + 本机 FastAPI。  
+Trading 212 只读 Grok 分析工具，最小可跑原型。这是一套**本地**工具：Chrome / Edge Manifest V3 扩展 + 本机 FastAPI。  
 它只读取 `https://app.trading212.com` 页面上的当前代码与 SELL/BUY 报价，在独立 Shadow DOM 悬浮窗里做三层分析。
 
 **严格只读：**
