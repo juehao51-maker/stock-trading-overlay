@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>T212 Grok</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <h1>T212 Grok 只读叠加</h1>
+    <p class="muted">不点击、不下单、不改交易页 DOM（仅自身 Shadow DOM）。</p>
+    <div class="status" id="status">检查后端…</div>
+    <label>后端地址 <input id="backendUrl" /></label>
+    <label>代码选择器 <input id="symbolSelector" placeholder="可留空，走启发式" /></label>
+    <label>SELL 选择器 <input id="sellSelector" placeholder="可留空" /></label>
+    <label>BUY 选择器 <input id="buySelector" placeholder="可留空" /></label>
+    <div class="actions">
+      <button id="save">保存</button>
+      <button id="demo">打开演示页</button>
+      <button id="options">完整设置</button>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

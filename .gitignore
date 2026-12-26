@@ -1,0 +1,24 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+dom_diag.json
+.idea/
+.vscode/
+
+# Local backups, caches and secrets
+*.zip
+prewarm_cache.json
+.env.*
+!.env.example

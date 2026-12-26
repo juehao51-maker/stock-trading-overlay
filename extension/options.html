@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>T212 Grok 设置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <h1>扩展设置</h1>
+      <p>账户参数只用于本地 Tier 0 计算，不会发送到 Trading 212。</p>
+      <label>账户净值 EUR <input id="equityEur" type="number" step="0.01" /></label>
+      <label>风险比例 % <input id="riskPct" type="number" step="0.1" /></label>
+      <label>止损距离（ATR 的倍数） <input id="stopAtrMult" type="number" step="0.1" min="0.1" /></label>
+      <label>USD→EUR 汇率<input id="fxUsdToEur" type="number" step="0.001" /></label>
+      <label>点差警戒 bps <input id="spreadWarnBps" type="number" step="0.1" /></label>
+      <label>周期选择器 <input id="timeframeSelector" /></label>
+      <label>涨跌幅选择器 <input id="changeSelector" /></label>
+      <label>代码选择器 <input id="symbolSelector" /></label>
+      <label>SELL 选择器 <input id="sellSelector" /></label>
+      <label>BUY 选择器 <input id="buySelector" /></label>
+      <button id="save">保存设置</button>
+      <p id="msg"></p>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

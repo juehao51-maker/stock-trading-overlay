@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IREN · Trading 212 mock</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #0b0f14;
+        color: #e5eef7;
+        font-family: "Segoe UI", "PingFang SC", sans-serif;
+      }
+      .topbar {
+        display: flex;
+        gap: 6px;
+        padding: 8px;
+        overflow-x: auto;
+        background: #11161d;
+        border-bottom: 1px solid #1f2937;
+      }
+      .tab {
+        border: 1px solid #243041;
+        background: #151c25;
+        color: #dbe7f3;
+        border-radius: 8px;
+        padding: 6px 10px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .tab.active, .tab[aria-selected="true"] {
+        border-color: #38bdf8;
+        box-shadow: 0 0 0 1px #38bdf8 inset;
+      }
+      .layout { display: grid; grid-template-columns: 280px 1fr 320px; min-height: calc(100vh - 46px); }
+      .watchlist { border-right: 1px solid #1f2937; padding: 10px; }
+      .wl-item {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 8px; border-radius: 8px; cursor: pointer;
+      }
+      .wl-item.active, .wl-item[aria-selected="true"] { background: #13202c; }
+      .wl-name { font-weight: 600; }
+      .wl-ticker { color: #94a3b8; font-size: 12px; }
+      .chart { padding: 12px; }
+      .tf { color: #93c5fd; font-size: 13px; margin-bottom: 8px; }
+      .panel { border-left: 1px solid #1f2937; padding: 14px 16px 14px 14px; min-width: 0; }
+      .chart { min-width: 0; }
+      .heading { font-size: 28px; font-weight: 700; margin: 8px 0; }
+      .chip { color: #94a3b8; font-size: 12px; }
+      .deal {
+        display: grid; grid-template-columns: 1fr 1fr; border-radius: 10px; overflow: hidden;
+        background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+      }
+      .deal .side { padding: 10px 12px; }
+      .deal .lbl { font-size: 11px; letter-spacing: .08em; }
+      .deal .px { font-size: 22px; font-weight: 700; }
+      .chg { color: #4ade80; margin-top: 8px; }
+      .hint { color: #64748b; font-size: 12px; margin-top: 16px; }
+      .view-toggle { margin: 8px 10px; }
+      canvas { width: 100%; height: 360px; background: #0a1016; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <div class="topbar" id="tabs"></div>
+    <div class="view-toggle">
+      <button class="tab" id="toggleView">切换 图表 / 自选 布局</button>
+    </div>
+    <div class="layout" id="layout">
+      <aside class="watchlist" id="watchlist"></aside>
+      <section class="chart">
+        <div class="tf" id="timeframe">30m</div>
+        <canvas id="chart" width="900" height="360"></canvas>
+        <p class="hint">这是本地演示页，报价每秒跳动。扩展只读取 SELL/BUY 与代码，不会点击这些按钮。</p>
+      </section>
+      <aside class="panel">
+        <div class="chip" id="panelTicker">IREN</div>
+        <div class="heading" id="panelHeading">IREN</div>
+        <div class="deal">
+          <div class="side">
+            <div class="lbl">SELL</div>
+            <div class="px" id="sellPx">$13.71</div>
+          </div>
+          <div class="side">
+            <div class="lbl">BUY</div>
+            <div class="px" id="buyPx">$13.75</div>
+          </div>
+        </div>
+        <div class="chg" id="changePx">+1.08 (8.55%) at close</div>
+      </aside>
+    </div>
+    <script>
+      const INSTRUMENTS = [
+        { symbol: "IREN", name: "IREN", tab: "IREN", sell: 13.71, buy: 13.75, changeAbs: 1.08, changePct: 8.55 },
+        { symbol: "ORCL", name: "Oracle", tab: "Oracle", sell: 178.20, buy: 178.28, changeAbs: 1.12, changePct: 0.63 },
+        { symbol: "NVDA", name: "Nvidia", tab: "Nvidia", sell: 141.76, buy: 141.84, changeAbs: 2.31, changePct: 1.64 },
+        { symbol: "ANT", name: "Anthropic", tab: "Anthropic", sell: 157.04, buy: 157.14, changeAbs: 3.63, changePct: 2.37 },
+        { symbol: "SNDK", name: "Sandisk", tab: "Sandisk", sell: 87.40, buy: 87.46, changeAbs: 1.36, changePct: 1.58 },
+        { symbol: "MU", name: "Micron Technology", tab: "Micron Technology", sell: 760.40, buy: 760.62, changeAbs: 2.95, changePct: 0.39 },
+        { symbol: "SPCX", name: "SpaceX", tab: "SpaceX", sell: 155.01, buy: 155.09, changeAbs: 0.05, changePct: 0.03 },
+        { symbol: "CRWV", name: "CoreWeave", tab: "CoreWeave", sell: 57.03, buy: 57.09, changeAbs: 1.38, changePct: 2.42 },
+        { symbol: "MRVL", name: "Marvell Technology", tab: "Marvell Technology", sell: 160.68, buy: 160.74, changeAbs: -3.75, changePct: -2.27 },
+      ];
+
+      let active = INSTRUMENTS[0];
+      let watchlistMode = false;
+
+      function money(n) {
+        return "$" + n.toFixed(n >= 100 ? 2 : 2);
+      }
+
+      function renderTabs() {
+        const tabs = document.getElementById("tabs");
+        tabs.innerHTML = "";
+        INSTRUMENTS.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.className = "tab" + (item.symbol === active.symbol ? " active" : "");
+          btn.setAttribute("aria-selected", item.symbol === active.symbol ? "true" : "false");
+          btn.textContent = item.tab;
+          btn.addEventListener("click", () => selectSymbol(item.symbol));
+          tabs.appendChild(btn);
+        });
+      }
+
+      function renderWatchlist() {
+        const box = document.getElementById("watchlist");
+        box.innerHTML = "<strong>My watchlist</strong>";
+        INSTRUMENTS.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "wl-item" + (item.symbol === active.symbol ? " active" : "");
+          row.setAttribute("aria-selected", item.symbol === active.symbol ? "true" : "false");
+          row.innerHTML =
+            "<div><div class='wl-name'>" + item.name + "</div><div class='wl-ticker'>" + item.symbol + "</div></div>" +
+            "<div>" + money((item.sell + item.buy) / 2) + "</div>";
+          row.addEventListener("click", () => selectSymbol(item.symbol));
+          box.appendChild(row);
+        });
+      }
+
+      function renderPanel() {
+        document.getElementById("panelTicker").textContent = active.symbol;
+        document.getElementById("panelHeading").textContent = watchlistMode ? active.name : active.symbol;
+        document.getElementById("sellPx").textContent = money(active.sell);
+        document.getElementById("buyPx").textContent = money(active.buy);
+        const sign = active.changeAbs >= 0 ? "+" : "";
+        document.getElementById("changePx").textContent =
+          sign + active.changeAbs.toFixed(2) + " (" + active.changePct.toFixed(2) + "%) at close";
+        document.getElementById("changePx").style.color = active.changeAbs >= 0 ? "#4ade80" : "#fb7185";
+        document.title = active.symbol + " · Trading 212 mock";
+        document.getElementById("watchlist").style.display = watchlistMode ? "block" : "none";
+        document.getElementById("layout").style.gridTemplateColumns = watchlistMode ? "280px 1fr 320px" : "1fr 320px";
+      }
+
+      function drawChart() {
+        const canvas = document.getElementById("chart");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = "#1f2937";
+        for (let y = 40; y < h; y += 40) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        const mid = (active.sell + active.buy) / 2;
+        ctx.beginPath();
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 2;
+        for (let x = 0; x < w; x += 8) {
+          const y = h * 0.55 + Math.sin(x / 38) * 36 + Math.cos(x / 17) * 12 - (mid % 7);
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function selectSymbol(symbol) {
+        active = INSTRUMENTS.find((item) => item.symbol === symbol) || INSTRUMENTS[0];
+        renderTabs();
+        renderWatchlist();
+        renderPanel();
+        drawChart();
+      }
+
+      function jitter() {
+        INSTRUMENTS.forEach((item) => {
+          const mid = (item.sell + item.buy) / 2;
+          const step = mid * 0.0004 * (Math.random() - 0.5);
+          const spread = Math.max(0.01, item.buy - item.sell);
+          const nextMid = Math.max(0.5, mid + step);
+          item.sell = Number((nextMid - spread / 2).toFixed(2));
+          item.buy = Number((nextMid + spread / 2).toFixed(2));
+        });
+        renderWatchlist();
+        renderPanel();
+        drawChart();
+      }
+
+      document.getElementById("toggleView").addEventListener("click", () => {
+        watchlistMode = !watchlistMode;
+        renderPanel();
+        drawChart();
+      });
+
+      renderTabs();
+      renderWatchlist();
+      renderPanel();
+      drawChart();
+      setInterval(jitter, 1000);
+
+      if (location.protocol === "chrome-extension:" || location.protocol === "webkit-extension:") {
+        ["extractor.js", "tier0.js", "content.js"].forEach((src) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = false;
+          document.documentElement.appendChild(s);
+        });
+      }
+    </script>
+  </body>
+</html>

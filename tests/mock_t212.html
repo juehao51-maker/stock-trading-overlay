@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Trading 212</title>
+    <style>
+      body { margin: 0; background: #000; }
+      body * { position: fixed; color: rgb(255, 255, 255); overflow: hidden; }
+      body div { background: #111; }
+    </style>
+  </head>
+  <body>
+    <!-- Home layout: stays mounted, with valid sizes, behind the full-screen chart. Ids and boxes as in dom_diag.json. -->
+    <div data-testid="app-header" style="left:0px;top:10px;width:532px;height:50px;">
+      <div data-testid="cfd-portfolio-margin-widget-value" style="left:254px;top:30px;width:42px;height:20px;">€0.00</div>
+      <div data-testid="cfd-portfolio-result-text" style="left:310px;top:30px;width:90px;height:20px;">€0.00 (0.00%)</div>
+    </div>
+    <div data-testid="watchlist-instrument-tile-ANT_US_CFD" style="left:224px;top:423px;width:450px;height:70px;">
+      <div data-testid="tile-instrument-name" style="left:288px;top:440px;width:196px;height:20px;">Anthropic</div>
+      <div data-testid="tile-instrument-ticker" style="left:288px;top:460px;width:196px;height:16px;">ANT</div>
+      <div data-testid="instrument-price" style="left:599px;top:440px;width:60px;height:20px;">$157.04</div>
+      <div data-testid="tile-instrument-deviation" style="left:622px;top:460px;width:37px;height:16px;">2.37%</div>
+    </div>
+    <div data-testid="watchlist-instrument-tile-SNDK_US_CFD" style="left:224px;top:633px;width:450px;height:70px;">
+      <div data-testid="tile-instrument-name" style="left:288px;top:650px;width:196px;height:20px;">Sandisk</div>
+      <div data-testid="tile-instrument-ticker" style="left:288px;top:670px;width:196px;height:16px;">SNDK</div>
+      <div data-testid="instrument-price" style="left:599px;top:650px;width:60px;height:20px;">$87.42</div>
+      <div data-testid="tile-instrument-deviation" style="left:622px;top:670px;width:37px;height:16px;">1.58%</div>
+    </div>
+    <div data-testid="watchlist-instrument-tile-RKLB_US_CFD" style="left:224px;top:703px;width:450px;height:70px;">
+      <div data-testid="tile-instrument-name" style="left:288px;top:720px;width:196px;height:20px;">Rocket Lab</div>
+      <div data-testid="tile-instrument-ticker" style="left:288px;top:740px;width:196px;height:16px;">RKLB</div>
+      <div data-testid="instrument-price" style="left:599px;top:720px;width:60px;height:20px;">$71.10</div>
+      <div data-testid="tile-instrument-deviation" style="left:622px;top:740px;width:37px;height:16px;">0.40%</div>
+    </div>
+    <div data-testid="layout-stack-screen-instrument" style="left:675px;top:71px;width:800px;height:900px;">
+      <div data-testid="instrument-screen-header" style="left:675px;top:71px;width:800px;height:60px;">
+        <div data-testid="instrument-screen-header-title" style="left:775px;top:71px;width:600px;height:60px;">
+          <div data-testid="instrument-market-status-button" style="left:1030px;top:86px;width:91px;height:30px;">
+            <div data-testid="instrument-title-ticker" style="left:1056px;top:91px;width:38px;height:19px;">SNDK</div>
+          </div>
+        </div>
+      </div>
+      <div data-testid="instrument-content-scroll-view" style="left:675px;top:131px;width:800px;height:800px;">
+        <div data-testid="instrument-header-title" style="left:695px;top:131px;width:760px;height:30px;">Sandisk</div>
+        <div style="left:675px;top:166px;width:800px;height:80px;">
+          <div style="left:680px;top:170px;width:300px;height:70px;"><div style="left:690px;top:172px;width:60px;height:20px;">Sell</div><div style="left:690px;top:196px;width:120px;height:30px;">$87.42</div></div>
+          <div style="left:1170px;top:170px;width:300px;height:70px;"><div style="left:1400px;top:172px;width:60px;height:20px;">Buy</div><div style="left:1340px;top:196px;width:120px;height:30px;">$87.47</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-screen chart on top, laid out like the user's screenshots. -->
+    <div id="modal" style="left:24px;top:18px;width:1660px;height:870px;">
+      <div style="left:110px;top:40px;width:90px;height:20px;">Nvidia</div>
+      <div id="tab-ant" style="left:255px;top:40px;width:80px;height:20px;color:rgb(0,170,228)">Anthropic</div>
+      <div id="tab-be" style="left:410px;top:40px;width:110px;height:20px;">Bloom Energy</div>
+      <div style="left:595px;top:40px;width:50px;height:20px;">IREN</div>
+      <iframe id="chart" title="chart" style="left:24px;top:81px;width:1200px;height:790px;"></iframe>
+      <div id="rangebar" style="left:90px;top:850px;width:240px;height:20px;">
+        <div style="left:90px;top:850px;width:20px;height:20px;">5y</div><div style="left:120px;top:850px;width:20px;height:20px;">3y</div><div style="left:150px;top:850px;width:20px;height:20px;">1y</div>
+        <div style="left:180px;top:850px;width:20px;height:20px;">3m</div><div style="left:210px;top:850px;width:20px;height:20px;">1m</div><div style="left:240px;top:850px;width:20px;height:20px;">5d</div><div style="left:270px;top:850px;width:20px;height:20px;">1d</div>
+      </div>
+      <div id="front-panel" style="left:1230px;top:81px;width:454px;height:790px;">
+        <div style="left:1425px;top:95px;width:70px;height:30px;"><div data-testid="instrument-title-ticker" style="left:1445px;top:100px;width:30px;height:19px;">BE</div></div>
+        <div style="left:1230px;top:130px;width:454px;height:740px;">
+          <div data-testid="instrument-header-title" style="left:1250px;top:135px;width:410px;height:30px;">Bloom Energy</div>
+          <div id="deal" style="left:1243px;top:176px;width:430px;height:80px;">
+            <div style="left:1243px;top:176px;width:210px;height:80px;"><div style="left:1255px;top:185px;width:60px;height:18px;">SELL</div><div style="left:1255px;top:205px;width:120px;height:30px;">$212.31</div></div>
+            <div style="left:1460px;top:176px;width:210px;height:80px;"><div style="left:1610px;top:185px;width:60px;height:18px;">BUY</div><div style="left:1550px;top:205px;width:120px;height:30px;">$212.63</div></div>
+          </div>
+          <div id="change" style="left:1370px;top:270px;width:180px;height:20px;color:rgb(240,60,60)">↘ 5.07 (2.33%) at close</div>
+          <div style="left:1255px;top:340px;width:120px;height:20px;">AI analysis</div>
+          <div style="left:1255px;top:480px;width:60px;height:20px;">Feed</div>
+          <div style="left:1255px;top:520px;width:300px;height:20px;">Shorted at SELL $99.99 (9.99%)</div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

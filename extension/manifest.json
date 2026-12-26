@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "T212 Grok 只读分析悬浮窗",
+  "version": "0.3.3",
+  "description": "Trading 212 网页只读实时 Grok 分析叠加层。不点击、不下单、不读取 Cookie。",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://app.trading212.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "T212 Grok 只读分析",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.trading212.com/*",
+        "http://127.0.0.1/*",
+        "http://localhost/*"
+      ],
+      "js": ["extractor.js", "tier0.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["demo_fixture.html", "extractor.js", "tier0.js", "content.js"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}
